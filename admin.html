@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Livraria Alta Áurea</title>
+<link rel="stylesheet" href="css/atoms.css">
+<link rel="stylesheet" href="css/molecules.css">
+<link rel="stylesheet" href="css/organisms.css">
+<style>
+.botao-grupo { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.descricao { display: none; margin-top: 5px; padding: 8px; background-color: #f0f0f0; border-radius: 4px; text-align: left; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1 class="title-main">Administração da Livraria</h1>
+
+  <div class="section bloco">
+    <h2 class="title-section">Cadastro de Livros</h2>
+    <form id="livroForm" class="form">
+      <div class="form-group"><input type="text" id="titulo" class="input" placeholder="Título do Livro" required></div>
+      <div class="form-group"><input type="text" id="autor" class="input" placeholder="Autor" required></div>
+      <div class="form-group"><input type="number" id="preco" class="input" placeholder="Preço (R$)" step="0.01" required></div>
+      <div class="form-group"><input type="url" id="capa" class="input" placeholder="URL da Capa (opcional)"></div>
+      <div class="form-group"><textarea id="descricao" class="textarea" placeholder="Descrição"></textarea></div>
+      <button type="submit" class="btn btn-primary">Cadastrar</button>
+    </form>
+  </div>
+
+  <div class="section bloco">
+    <h2 class="title-section">Catálogo (Admin)</h2>
+    <div id="catalogo" class="grid grid-cards"></div>
+  </div>
+
+  <a href="index.html"><button class="btn btn-secondary">Ver Catálogo Público</button></a>
+</div>
+
+<script>
+let livros = JSON.parse(localStorage.getItem('livros')) || [];
+let editIndex = null;
+
+function salvar() { localStorage.setItem('livros', JSON.stringify(livros)); }
+
+function renderCatalogo() {
+  const catalogo = document.getElementById('catalogo');
+  catalogo.innerHTML = '';
+  livros.forEach((livro, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${livro.capa || 'https://via.placeholder.com/150x200?text=Sem+Capa'}" alt="${livro.titulo}" class="card-img">
+      <div class="card-body">
+        <h3 class="card-title">${livro.titulo}</h3>
+        <p>${livro.autor}</p>
+        <p>R$ ${livro.preco}</p>
+      </div>
+      <div class="card-footer botao-grupo">
+        <button class="btn btn-info" onclick="lerLivro(${i})">Ler</button>
+        <button class="btn btn-warning" onclick="editarLivro(${i})">Editar</button>
+        <button class="btn btn-danger" onclick="excluirLivro(${i})">Excluir</button>
+      </div>
+      <div class="descricao" id="desc-${i}">${livro.descricao}</div>
+    `;
+    catalogo.appendChild(card);
+  });
+}
+
+function lerLivro(i) { const d = document.getElementById(`desc-${i}`); d.style.display = d.style.display === 'block' ? 'none' : 'block'; }
+
+function editarLivro(i) {
+  const livro = livros[i];
+  document.getElementById('titulo').value = livro.titulo;
+  document.getElementById('autor').value = livro.autor;
+  document.getElementById('preco').value = livro.preco;
+  document.getElementById('capa').value = livro.capa.includes('placeholder') ? '' : livro.capa;
+  document.getElementById('descricao').value = livro.descricao;
+  editIndex = i;
+}
+
+function excluirLivro(i) { if(confirm('Deseja excluir este livro?')) { livros.splice(i,1); salvar(); renderCatalogo(); } }
+
+document.getElementById('livroForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const titulo = document.getElementById('titulo').value;
+  const autor = document.getElementById('autor').value;
+  const preco = parseFloat(document.getElementById('preco').value).toFixed(2);
+  const capa = document.getElementById('capa').value || '';
+  const descricao = document.getElementById('descricao').value;
+  const livro = {titulo, autor, preco, capa, descricao};
+
+  if(editIndex !== null){ livros[editIndex] = livro; editIndex = null; } else { livros.push(livro); }
+  salvar();
+  renderCatalogo();
+  e.target.reset();
+});
+
+renderCatalogo();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livraria Alta Áurea</title>
+<link rel="stylesheet" href="css/atoms.css">
+<link rel="stylesheet" href="css/molecules.css">
+<link rel="stylesheet" href="css/organisms.css">
+<style>
+.botao-grupo { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.descricao { display: none; margin-top: 5px; padding: 8px; background-color: #f0f0f0; border-radius: 4px; text-align: left; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1 class="title-main">Catálogo de Livros</h1>
+
+  <div class="section bloco">
+    <div id="catalogo" class="grid grid-cards"></div>
+  </div>
+
+  <a href="admin.html"><button class="btn btn-primary">Admin</button></a>
+</div>
+
+<script>
+let livros = JSON.parse(localStorage.getItem('livros')) || [];
+
+function renderCatalogo() {
+  const catalogo = document.getElementById('catalogo');
+  catalogo.innerHTML = '';
+  livros.forEach((livro, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${livro.capa || 'https://via.placeholder.com/150x200?text=Sem+Capa'}" alt="${livro.titulo}" class="card-img">
+      <div class="card-body">
+        <h3 class="card-title">${livro.titulo}</h3>
+        <p>${livro.autor}</p>
+        <p>R$ ${livro.preco}</p>
+      </div>
+      <div class="card-footer botao-grupo">
+        <button class="btn btn-info" onclick="lerLivro(${i})">Ler</button>
+      </div>
+      <div class="descricao" id="desc-${i}">${livro.descricao}</div>
+    `;
+    catalogo.appendChild(card);
+  });
+}
+
+function lerLivro(i) { const d = document.getElementById(`desc-${i}`); d.style.display = d.style.display === 'block' ? 'none' : 'block'; }
+
+renderCatalogo();
+</script>
+</body>
+</html>
